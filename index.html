@@ -18,39 +18,55 @@ SPDX-License-Identifier: Apache-2.0
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            padding: 20px;
+            padding: 10px;
             background-color: #f5f5f5;
             touch-action: manipulation;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 100%;
+            width: 100%;
+            height: calc(100vh - 20px);
             margin: 0 auto;
             background: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
-            padding-bottom: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
             border-bottom: 2px solid #333;
+            flex-shrink: 0;
         }
 
         h1 {
-            font-size: 2.5em;
+            font-size: 2em;
             text-align: center;
             flex-grow: 1;
+        }
+
+        .header-right {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 15px;
+            min-width: 140px;
         }
 
         .date {
             font-size: 1em;
             color: #666;
-            min-width: 120px;
             text-align: right;
         }
 
@@ -58,11 +74,16 @@ SPDX-License-Identifier: Apache-2.0
             background-color: #dc3545;
             color: white;
             border: none;
-            padding: 10px 20px;
-            font-size: 1em;
+            padding: 8px 16px;
+            font-size: 0.9em;
             border-radius: 5px;
             cursor: pointer;
-            margin-right: 20px;
+            display: none;
+            white-space: nowrap;
+        }
+
+        .restart-btn.visible {
+            display: block;
         }
 
         .restart-btn:hover {
@@ -203,16 +224,21 @@ SPDX-License-Identifier: Apache-2.0
         /* Playing Phase Styles */
         .playing-phase {
             display: none;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
         }
 
         .playing-phase.active {
-            display: block;
+            display: flex;
+            flex-direction: column;
         }
 
         .score-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            table-layout: fixed;
+            font-size: 0.9em;
         }
 
         .score-table th,
@@ -224,8 +250,17 @@ SPDX-License-Identifier: Apache-2.0
 
         .score-table th {
             background-color: #e9ecef;
-            padding: 15px;
-            font-size: 1.2em;
+            padding: 10px 5px;
+            font-size: 1em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Adjust cell sizes for better fit */
+        .score-table th:first-child,
+        .score-table td:first-child {
+            width: 80px;
         }
 
         .card-count-cell {
@@ -237,7 +272,7 @@ SPDX-License-Identifier: Apache-2.0
             display: grid;
             grid-template-columns: 1fr 1fr;
             grid-template-rows: 1fr 1fr;
-            min-height: 80px;
+            min-height: 60px;
             width: 100%;
             height: 100%;
         }
@@ -247,7 +282,7 @@ SPDX-License-Identifier: Apache-2.0
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3em;
+            font-size: 1.1em;
             font-weight: bold;
             border-right: 1px solid #ddd;
         }
@@ -257,7 +292,7 @@ SPDX-License-Identifier: Apache-2.0
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9em;
+            font-size: 0.8em;
             color: #666;
             border-bottom: 1px solid #ddd;
         }
@@ -267,7 +302,7 @@ SPDX-License-Identifier: Apache-2.0
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9em;
+            font-size: 0.8em;
             color: #666;
         }
 
@@ -287,18 +322,18 @@ SPDX-License-Identifier: Apache-2.0
             display: grid;
             grid-template-columns: 1fr 1fr;
             grid-template-rows: 1fr 1fr;
-            min-height: 80px;
-            min-width: 100px;
-            padding: 5px;
+            min-height: 60px;
+            min-width: 80px;
+            padding: 3px;
         }
 
         .bid-input,
         .take-input {
             border: none;
             background: transparent;
-            font-size: 1.2em;
+            font-size: 1em;
             text-align: center;
-            padding: 5px;
+            padding: 3px;
             cursor: pointer;
         }
 
@@ -312,6 +347,7 @@ SPDX-License-Identifier: Apache-2.0
             grid-area: 1 / 1 / 2 / 2;
             color: blue;
             font-weight: bold;
+            border-bottom: 1px solid #ddd;
         }
 
         .take-input {
@@ -332,7 +368,7 @@ SPDX-License-Identifier: Apache-2.0
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5em;
+            font-size: 1.1em;
             font-weight: bold;
             color: black;
             border-left: 1px solid #ddd;
@@ -349,25 +385,38 @@ SPDX-License-Identifier: Apache-2.0
             }
 
             .container {
-                padding: 15px;
+                padding: 10px;
             }
 
             h1 {
-                font-size: 2em;
+                font-size: 1.8em;
             }
 
             .score-cell {
-                min-width: 80px;
-                min-height: 70px;
+                min-width: 70px;
+                min-height: 55px;
             }
 
             .bid-input,
             .take-input {
-                font-size: 1em;
+                font-size: 0.9em;
             }
 
             .total-display {
-                font-size: 1.2em;
+                font-size: 1em;
+            }
+
+            .card-count-grid {
+                min-height: 55px;
+            }
+
+            .card-count-number {
+                font-size: 1em;
+            }
+
+            .bid-difference,
+            .take-difference {
+                font-size: 0.75em;
             }
         }
 
@@ -389,7 +438,10 @@ SPDX-License-Identifier: Apache-2.0
         <header>
             <div style="width: 140px;"></div>
             <h1>Oh Hell</h1>
-            <div class="date" id="current-date"></div>
+            <div class="header-right">
+                <div class="date" id="current-date"></div>
+                <button class="restart-btn" id="restart-btn">Restart</button>
+            </div>
         </header>
 
         <!-- Setup Phase -->
@@ -411,9 +463,6 @@ SPDX-License-Identifier: Apache-2.0
 
         <!-- Playing Phase -->
         <div class="playing-phase" id="playing-phase">
-            <div style="text-align: right; margin-bottom: 20px;">
-                <button class="restart-btn" id="restart-btn">Restart</button>
-            </div>
             <table class="score-table" id="score-table">
                 <thead>
                     <tr id="header-row">
@@ -453,6 +502,13 @@ SPDX-License-Identifier: Apache-2.0
             });
             document.getElementById('start-game-btn').addEventListener('click', startGame);
             document.getElementById('restart-btn').addEventListener('click', restartGame);
+
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                if (gameState.phase === 'playing') {
+                    applyDynamicScaling();
+                }
+            });
 
             updatePlayerCount();
         }
@@ -620,24 +676,14 @@ SPDX-License-Identifier: Apache-2.0
 
         // Get Card Counts based on player count
         function getCardCounts(playerCount) {
-            if (playerCount <= 5) {
-                return [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
-            } else {
-                const maxCards = Math.floor(52 / playerCount);
-                const rounds = [];
+            // Standard progression - always 10 rounds
+            const standardProgression = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
-                // First 4 rounds use max cards
-                for (let i = 0; i < 4; i++) {
-                    rounds.push(maxCards);
-                }
+            // Cap at maximum possible with 51 cards (1 card flipped for trump)
+            const maxTricks = Math.floor(51 / playerCount);
 
-                // Then countdown from maxCards-1 to 1
-                for (let cards = maxCards - 1; cards >= 1; cards--) {
-                    rounds.push(cards);
-                }
-
-                return rounds.slice(0, 10);
-            }
+            // Cap each round to maxTricks
+            return standardProgression.map(tricks => Math.min(tricks, maxTricks));
         }
 
         // Start Game
@@ -669,8 +715,40 @@ SPDX-License-Identifier: Apache-2.0
 
             document.getElementById('setup-phase').classList.add('hidden');
             document.getElementById('playing-phase').classList.add('active');
+            document.getElementById('restart-btn').classList.add('visible');
 
             renderScoreTable();
+            applyDynamicScaling();
+        }
+
+        // Apply Dynamic Scaling to fit table on screen
+        function applyDynamicScaling() {
+            const playingPhase = document.getElementById('playing-phase');
+            const table = document.getElementById('score-table');
+
+            // Reset any previous scaling
+            table.style.transform = 'none';
+            table.style.transformOrigin = 'top left';
+
+            // Give browser time to render before measuring
+            setTimeout(() => {
+                const containerHeight = playingPhase.clientHeight;
+                const containerWidth = playingPhase.clientWidth;
+                const tableHeight = table.scrollHeight;
+                const tableWidth = table.scrollWidth;
+
+                // Calculate scale factors
+                const scaleX = tableWidth > containerWidth ? containerWidth / tableWidth : 1;
+                const scaleY = tableHeight > containerHeight ? containerHeight / tableHeight : 1;
+
+                // Use the smaller scale to fit both dimensions
+                const scale = Math.min(scaleX, scaleY, 1);
+
+                if (scale < 1) {
+                    table.style.transform = `scale(${scale})`;
+                    table.style.width = `${100 / scale}%`;
+                }
+            }, 0);
         }
 
         // Render Score Table
@@ -954,6 +1032,7 @@ SPDX-License-Identifier: Apache-2.0
 
             document.getElementById('setup-phase').classList.remove('hidden');
             document.getElementById('playing-phase').classList.remove('active');
+            document.getElementById('restart-btn').classList.remove('visible');
 
             renderPlayerList();
             updatePlayerCount();

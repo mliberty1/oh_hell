@@ -30,10 +30,12 @@ of 10 rounds of play.  The first round consists of 10 cards for each player,
 reducing by one card each round until the final round has only 1 card per
 player.
 
-For games played with more than 10 players, the number of starting
-cards is reduced to use only one deck.  For example, 7 players will only 
-get 7 cards each.  The first four hands will use 7 cards, followed by
-6, 5, 4, 3, 2, 1.  
+For games played with more than 5 players, the number of tricks per round
+is capped to fit within a single 52-card deck (with 1 card flipped for trump,
+leaving 51 cards to deal). The maximum tricks per round is calculated as
+floor(51 / number of players). The game always has 10 rounds.
+For example, with 7 players: floor(51/7) = 7, so the rounds are
+7, 7, 7, 7, 6, 5, 4, 3, 2, 1 (the first four rounds are capped at 7 tricks each).  
 
 Start by picking a dealer for the first round.  The dealer deals out 10 cards,
 or a reduced amount for more than 5 players.  Deal evenly to all players leaving
@@ -84,32 +86,59 @@ The winner is the player with the most total points over all rounds.
 
 ## The Scorecard
 
-The scorecards consists of a centered title "Oh Hell" with the current date on the right.
+The scorecard consists of a centered title "Oh Hell" with the current date on the right.
 The rest of the scorecard is a table.
 
-The first column of the table displays the number of cards for each player in that round.
-It contains the entries 10 9 8 7 6 5 4 3 2 1 for any player count 5 or less.  However,
-The initial rounds are reduced to fit the number of players when player count is 6 or more.
+### First Column Layout
 
-The remaining columns contain the players.  The header row contains the player names.
-Each cell contains three entries:
-1. The bid amount in blue at the top left of the cell.
-2. The take amount in green if matching the bid, red if not matching the bid.
-   The is located at the bottom left of the cell.
-3. The cumulative total in black at the right of the cell.
+The first column uses a 2x2 grid for each round:
+- **Left side (merged top and bottom)**: The number of cards/tricks for that round.
+  Uses the standard progression 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, capped at
+  floor(51 / number of players) for games with more than 5 players.
+  Always displays 10 rounds.
+- **Top right**: The difference between total bids and tricks in the round.
+  Displays with pink background when non-zero.
+- **Bottom right**: The difference between total takes and tricks in the round.
+  Displays with pink background when non-zero.
+
+### Player Column Layout
+
+The remaining columns contain the players. The header row contains the player names.
+Each player cell uses a 2x2 grid containing:
+1. **Top left**: The bid amount in blue.
+2. **Bottom left**: The take amount in green (if matching the bid) or red (if not matching).
+3. **Right side (merged top and bottom)**: The cumulative total in black.
+   Only displays after tricks taken is entered for that round.
 
 
-Features:
-1. Before the game starts, allow the scorer to add players and enter their names.
-   Allow the scorer to reorder player columns, too.  Drag and drop would be easiest.
-   When the players are entered correctly, allow the scorer to lock names and player column order.
-2. At the start of each round, allow the scorer to enter the tricks bid for each player.
-3. At the end of each round, allow the scorer to enter the tricks taken for each player.
-   Compute the score for the that round, add it to the score from the previous round (or zero
-   for the first round), and display that cumulative total.
-   If the tricks taken do not equal the tricks in that round, then display the background of
-   the first column in pink and display the trick count difference with a sign in front.
-   For example, if the round has 6 tricks and the total of all tricks taken is 7, then 
-   display +1.  This feature allows the scorer to double check that they correctly entered
-   the number of tricks taken.
-4. At the end of the game, make the background of the column of the winning player green.
+### Features
+
+#### Player Management (Setup Phase)
+1. Add players by entering their names (3-12 players supported).
+2. Reorder players using drag-and-drop on the player list.
+3. Delete individual players using the "Delete" button.
+4. Clear all players at once using the "Clear" button (with confirmation).
+5. Click "Start Game" when ready to begin (enabled when 3-12 players are added).
+
+#### Scoring (Playing Phase)
+1. Click/tap on bid cells to enter the tricks bid for each player at the start of each round.
+2. Click/tap on take cells to enter the tricks taken for each player at the end of each round.
+3. Scores are automatically calculated:
+   - Less than bid: 0 points
+   - Exactly bid: 10 + bid amount
+   - More than bid: tricks taken value
+4. Cumulative totals are automatically computed and displayed (only shown after tricks taken is entered).
+5. The first column displays bid and take validation:
+   - **Top right**: Shows difference between total bids and tricks in round (pink background if non-zero).
+   - **Bottom right**: Shows difference between total takes and tricks in round (pink background if non-zero).
+   - Displays differences with sign (+1, -2, etc.) to help the scorer verify correct entry.
+6. At the end of the game, the winning player's entire column is highlighted with a green background.
+
+#### Game Controls
+1. **Restart button**: Clears all scores and returns to player setup while preserving the player list.
+   Players can be modified before starting a new game.
+
+#### iPad/Apple Pencil Optimization
+- Optimized for touch and Apple Pencil input on iPad.
+- Large, easy-to-tap cells for score entry.
+- Numeric keyboard automatically appears when entering scores.
