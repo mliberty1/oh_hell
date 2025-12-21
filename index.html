@@ -484,7 +484,7 @@ SPDX-License-Identifier: Apache-2.0
         <header>
             <div class="header-left">
                 <div class="keyboard-entry-label" id="keyboard-entry-label" style="display: none;">Entry:</div>
-                <input type="number"
+                <input type="text"
                        class="keyboard-entry"
                        id="keyboard-entry"
                        inputmode="numeric"
@@ -579,11 +579,18 @@ SPDX-License-Identifier: Apache-2.0
         function handleKeyboardEntry(e) {
             if (!activeCell) return;
 
-            const value = e.target.value;
-            if (value === '') return;
+            // Filter out non-numeric characters
+            const filteredValue = e.target.value.replace(/[^0-9]/g, '');
+
+            // Update the field with filtered value
+            if (e.target.value !== filteredValue) {
+                e.target.value = filteredValue;
+            }
+
+            if (filteredValue === '') return;
 
             // Set value on active cell
-            activeCell.value = value;
+            activeCell.value = filteredValue;
 
             // Trigger the appropriate input handler
             const event = new Event('input', { bubbles: true });
