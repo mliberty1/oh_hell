@@ -18,6 +18,8 @@
 
 # Oh Hell Scorecard
 
+[View](https://mliberty1.github.io/oh_hell/)
+
 This repo contains an scorecard for the card game Oh Hell.
 The scorecard is implemented as a single-page HTML + Javascript page.
 It is for immediate use only, and does not have any backend database.

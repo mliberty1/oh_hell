@@ -951,25 +951,30 @@ SPDX-License-Identifier: Apache-2.0
                 let totalTakes = 0;
                 let allBidsEntered = true;
                 let allTakesEntered = true;
+                let anyBidsEntered = false;
+                let anyTakesEntered = false;
 
                 Object.values(round.playerData).forEach(data => {
                     if (data.bid !== null) {
                         totalBids += data.bid;
+                        anyBidsEntered = true;
                     } else {
                         allBidsEntered = false;
                     }
                     if (data.take !== null) {
                         totalTakes += data.take;
+                        anyTakesEntered = true;
                     } else {
                         allTakesEntered = false;
                     }
                 });
 
-                // Update bid difference
-                if (allBidsEntered) {
+                // Update bid difference - show if any bids entered
+                if (anyBidsEntered) {
                     const bidDiff = totalBids - round.cardCount;
                     bidDiffElem.textContent = bidDiff > 0 ? `+${bidDiff}` : bidDiff < 0 ? `${bidDiff}` : '0';
-                    if (bidDiff !== 0) {
+                    // Only highlight mismatch if all bids are entered
+                    if (allBidsEntered && bidDiff !== 0) {
                         cardCell.classList.add('bid-mismatch');
                     } else {
                         cardCell.classList.remove('bid-mismatch');
@@ -979,11 +984,12 @@ SPDX-License-Identifier: Apache-2.0
                     cardCell.classList.remove('bid-mismatch');
                 }
 
-                // Update take difference
-                if (allTakesEntered) {
+                // Update take difference - show if any takes entered
+                if (anyTakesEntered) {
                     const takeDiff = totalTakes - round.cardCount;
                     takeDiffElem.textContent = takeDiff > 0 ? `+${takeDiff}` : takeDiff < 0 ? `${takeDiff}` : '0';
-                    if (takeDiff !== 0) {
+                    // Only highlight mismatch if all takes are entered
+                    if (allTakesEntered && takeDiff !== 0) {
                         cardCell.classList.add('take-mismatch');
                     } else {
                         cardCell.classList.remove('take-mismatch');
