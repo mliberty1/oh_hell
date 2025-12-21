@@ -103,19 +103,27 @@ SPDX-License-Identifier: Apache-2.0
             min-width: 140px;
         }
 
-        .rejected-input {
-            font-size: 0.85em;
-            color: #dc3545;
+        .keyboard-entry {
+            font-size: 1.5em;
+            padding: 10px 15px;
+            width: 120px;
+            text-align: center;
+            border: 3px solid #007bff;
+            border-radius: 6px;
+            background-color: #fff;
             font-weight: bold;
-            padding: 5px 10px;
-            background-color: #ffebee;
-            border-radius: 4px;
-            border: 1px solid #dc3545;
-            display: none;
         }
 
-        .rejected-input.visible {
-            display: block;
+        .keyboard-entry:focus {
+            outline: none;
+            border-color: #0056b3;
+            background-color: #e7f3ff;
+        }
+
+        .keyboard-entry-label {
+            font-size: 0.75em;
+            color: #666;
+            margin-bottom: 3px;
         }
 
         /* Setup Phase Styles */
@@ -382,6 +390,12 @@ SPDX-License-Identifier: Apache-2.0
             border-bottom: 1px solid #ddd;
         }
 
+        .bid-input.active-cell,
+        .take-input.active-cell {
+            background-color: #ffffcc;
+            outline: 3px solid #ff9800;
+        }
+
         .take-input {
             grid-area: 2 / 1 / 3 / 2;
             font-weight: bold;
@@ -469,7 +483,13 @@ SPDX-License-Identifier: Apache-2.0
     <div class="container">
         <header>
             <div class="header-left">
-                <div class="rejected-input" id="rejected-input"></div>
+                <div class="keyboard-entry-label">Entry:</div>
+                <input type="number"
+                       class="keyboard-entry"
+                       id="keyboard-entry"
+                       inputmode="numeric"
+                       placeholder="0"
+                       style="display: none;">
             </div>
             <h1>Oh Hell</h1>
             <div class="header-right">
@@ -520,6 +540,7 @@ SPDX-License-Identifier: Apache-2.0
         let draggedElement = null;
         let touchedElement = null;
         let touchStartY = 0;
+        let activeCell = null; // Track currently active input cell for keyboard entry
 
         // Initialize
         function init() {
@@ -546,7 +567,51 @@ SPDX-License-Identifier: Apache-2.0
                 }
             });
 
+            // Setup keyboard entry field
+            const keyboardEntry = document.getElementById('keyboard-entry');
+            keyboardEntry.addEventListener('input', handleKeyboardEntry);
+
             updatePlayerCount();
+        }
+
+        // Handle Keyboard Entry Field
+        function handleKeyboardEntry(e) {
+            if (!activeCell) return;
+
+            const value = e.target.value;
+            if (value === '') return;
+
+            // Set value on active cell
+            activeCell.value = value;
+
+            // Trigger the appropriate input handler
+            const event = new Event('input', { bubbles: true });
+            activeCell.dispatchEvent(event);
+
+            // Clear keyboard entry field
+            e.target.value = '';
+
+            // Re-focus keyboard entry to keep keyboard visible
+            setTimeout(() => e.target.focus(), 10);
+        }
+
+        // Set Active Cell
+        function setActiveCell(inputElement) {
+            // Remove active class from previous cell
+            if (activeCell) {
+                activeCell.classList.remove('active-cell');
+            }
+
+            // Set new active cell
+            activeCell = inputElement;
+            if (activeCell) {
+                activeCell.classList.add('active-cell');
+
+                // Show and focus keyboard entry field
+                const keyboardEntry = document.getElementById('keyboard-entry');
+                keyboardEntry.style.display = 'block';
+                setTimeout(() => keyboardEntry.focus(), 10);
+            }
         }
 
         // Generate unique ID
@@ -841,7 +906,7 @@ SPDX-License-Identifier: Apache-2.0
             setTimeout(() => {
                 const firstField = document.getElementById('bid-0-0');
                 if (firstField) {
-                    firstField.focus();
+                    setActiveCell(firstField);
                 }
             }, 100);
         }
@@ -954,7 +1019,11 @@ SPDX-License-Identifier: Apache-2.0
                         bidInput.value = data.bid;
                     }
                     bidInput.addEventListener('input', (e) => handleBidInput(e, player.id, roundIdx, playerIdx));
-                    bidInput.addEventListener('focus', (e) => e.target.select());
+                    bidInput.addEventListener('focus', (e) => {
+                        e.target.select();
+                        setActiveCell(e.target);
+                    });
+                    bidInput.addEventListener('click', (e) => setActiveCell(e.target));
 
                     // Take input
                     const takeInput = document.createElement('input');
@@ -975,7 +1044,11 @@ SPDX-License-Identifier: Apache-2.0
                         }
                     }
                     takeInput.addEventListener('input', (e) => handleTakeInput(e, player.id, roundIdx, playerIdx));
-                    takeInput.addEventListener('focus', (e) => e.target.select());
+                    takeInput.addEventListener('focus', (e) => {
+                        e.target.select();
+                        setActiveCell(e.target);
+                    });
+                    takeInput.addEventListener('click', (e) => setActiveCell(e.target));
 
                     // Total display - only show if take is entered
                     const totalDisplay = document.createElement('div');
@@ -997,18 +1070,6 @@ SPDX-License-Identifier: Apache-2.0
 
             updateTrickValidation();
             updateWinnerHighlight();
-        }
-
-        // Show rejected input message
-        function showRejectedInput(originalValue, reason) {
-            const rejectedDiv = document.getElementById('rejected-input');
-            rejectedDiv.textContent = `Rejected: "${originalValue}" (${reason})`;
-            rejectedDiv.classList.add('visible');
-
-            // Auto-hide after 3 seconds
-            setTimeout(() => {
-                rejectedDiv.classList.remove('visible');
-            }, 3000);
         }
 
         // Advance to next input field
@@ -1046,11 +1107,13 @@ SPDX-License-Identifier: Apache-2.0
                 }
             }
 
-            // Focus the next field
+            // Focus the next field and set it as active
             const nextFieldId = `${nextFieldType}-${nextRoundIdx}-${nextPlayerIdx}`;
             const nextField = document.getElementById(nextFieldId);
             if (nextField) {
-                setTimeout(() => nextField.focus(), 50);
+                setTimeout(() => {
+                    setActiveCell(nextField);
+                }, 50);
             }
         }
 
@@ -1087,7 +1150,6 @@ SPDX-License-Identifier: Apache-2.0
             const round = gameState.rounds[roundIdx];
 
             if (value !== null && (value < 0 || value > round.cardCount)) {
-                showRejectedInput(originalValue, `must be 0-${round.cardCount}`);
                 e.target.value = '';
                 return;
             }
@@ -1113,7 +1175,6 @@ SPDX-License-Identifier: Apache-2.0
             const round = gameState.rounds[roundIdx];
 
             if (value !== null && (value < 0 || value > round.cardCount)) {
-                showRejectedInput(originalValue, `must be 0-${round.cardCount}`);
                 e.target.value = '';
                 return;
             }
