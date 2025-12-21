@@ -612,10 +612,11 @@ SPDX-License-Identifier: Apache-2.0
                 item.addEventListener('drop', handleDrop);
                 item.addEventListener('dragleave', handleDragLeave);
 
-                // Touch events (for mobile/iPad)
-                item.addEventListener('touchstart', handleTouchStart, { passive: false });
-                item.addEventListener('touchmove', handleTouchMove, { passive: false });
-                item.addEventListener('touchend', handleTouchEnd, { passive: false });
+                // Touch events (for mobile/iPad) - only on drag handle
+                const dragHandle = item.querySelector('.drag-handle');
+                dragHandle.addEventListener('touchstart', handleTouchStart, { passive: false });
+                dragHandle.addEventListener('touchmove', handleTouchMove, { passive: false });
+                dragHandle.addEventListener('touchend', handleTouchEnd, { passive: false });
 
                 list.appendChild(item);
             });
@@ -696,10 +697,13 @@ SPDX-License-Identifier: Apache-2.0
 
         // Touch Event Handlers for Mobile/iPad
         function handleTouchStart(e) {
-            touchedElement = this;
+            // Get the parent player-item element (since this is the drag handle)
+            touchedElement = this.closest('.player-item');
+            if (!touchedElement) return;
+
             touchStartY = e.touches[0].clientY;
 
-            this.classList.add('dragging');
+            touchedElement.classList.add('dragging');
             e.preventDefault(); // Prevent scrolling while dragging
         }
 
