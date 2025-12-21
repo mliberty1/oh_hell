@@ -104,12 +104,12 @@ SPDX-License-Identifier: Apache-2.0
         }
 
         .keyboard-entry {
-            font-size: 1.5em;
-            padding: 10px 15px;
-            width: 120px;
+            font-size: 1.2em;
+            padding: 5px 10px;
+            width: 60px;
             text-align: center;
-            border: 3px solid #007bff;
-            border-radius: 6px;
+            border: 2px solid #007bff;
+            border-radius: 4px;
             background-color: #fff;
             font-weight: bold;
         }
@@ -120,11 +120,6 @@ SPDX-License-Identifier: Apache-2.0
             background-color: #e7f3ff;
         }
 
-        .keyboard-entry-label {
-            font-size: 0.75em;
-            color: #666;
-            margin-bottom: 3px;
-        }
 
         /* Setup Phase Styles */
         .setup-phase {
@@ -483,7 +478,6 @@ SPDX-License-Identifier: Apache-2.0
     <div class="container">
         <header>
             <div class="header-left">
-                <div class="keyboard-entry-label" id="keyboard-entry-label" style="display: none;">Entry:</div>
                 <input type="text"
                        class="keyboard-entry"
                        id="keyboard-entry"
@@ -642,11 +636,9 @@ SPDX-License-Identifier: Apache-2.0
             if (activeCell) {
                 activeCell.classList.add('active-cell');
 
-                // Show and focus keyboard entry field and label
+                // Show and focus keyboard entry field
                 const keyboardEntry = document.getElementById('keyboard-entry');
-                const keyboardEntryLabel = document.getElementById('keyboard-entry-label');
                 keyboardEntry.style.display = 'block';
-                keyboardEntryLabel.style.display = 'block';
                 setTimeout(() => keyboardEntry.focus(), 10);
             }
         }
@@ -1448,11 +1440,9 @@ SPDX-License-Identifier: Apache-2.0
             gameState.phase = 'setup';
             gameState.rounds = [];
 
-            // Hide keyboard entry field and label, clear active cell
+            // Hide keyboard entry field, clear active cell
             const keyboardEntry = document.getElementById('keyboard-entry');
-            const keyboardEntryLabel = document.getElementById('keyboard-entry-label');
             keyboardEntry.style.display = 'none';
-            keyboardEntryLabel.style.display = 'none';
             keyboardEntry.value = '';
             if (activeCell) {
                 activeCell.classList.remove('active-cell');
