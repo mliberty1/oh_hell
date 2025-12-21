@@ -483,7 +483,7 @@ SPDX-License-Identifier: Apache-2.0
     <div class="container">
         <header>
             <div class="header-left">
-                <div class="keyboard-entry-label">Entry:</div>
+                <div class="keyboard-entry-label" id="keyboard-entry-label" style="display: none;">Entry:</div>
                 <input type="number"
                        class="keyboard-entry"
                        id="keyboard-entry"
@@ -635,9 +635,11 @@ SPDX-License-Identifier: Apache-2.0
             if (activeCell) {
                 activeCell.classList.add('active-cell');
 
-                // Show and focus keyboard entry field
+                // Show and focus keyboard entry field and label
                 const keyboardEntry = document.getElementById('keyboard-entry');
+                const keyboardEntryLabel = document.getElementById('keyboard-entry-label');
                 keyboardEntry.style.display = 'block';
+                keyboardEntryLabel.style.display = 'block';
                 setTimeout(() => keyboardEntry.focus(), 10);
             }
         }
@@ -778,9 +780,27 @@ SPDX-License-Identifier: Apache-2.0
                 const draggedPlayer = gameState.players.find(p => p.id === draggedId);
                 const targetPlayer = gameState.players.find(p => p.id === targetId);
 
-                const tempOrder = draggedPlayer.order;
-                draggedPlayer.order = targetPlayer.order;
-                targetPlayer.order = tempOrder;
+                const draggedOrder = draggedPlayer.order;
+                const targetOrder = targetPlayer.order;
+
+                // Insert dragged player at target position, shift others
+                if (draggedOrder < targetOrder) {
+                    // Dragging down: shift players up
+                    gameState.players.forEach(p => {
+                        if (p.order > draggedOrder && p.order <= targetOrder) {
+                            p.order--;
+                        }
+                    });
+                    draggedPlayer.order = targetOrder;
+                } else if (draggedOrder > targetOrder) {
+                    // Dragging up: shift players down
+                    gameState.players.forEach(p => {
+                        if (p.order >= targetOrder && p.order < draggedOrder) {
+                            p.order++;
+                        }
+                    });
+                    draggedPlayer.order = targetOrder;
+                }
 
                 renderPlayerList();
             }
@@ -837,7 +857,7 @@ SPDX-License-Identifier: Apache-2.0
             const targetItem = elements.find(el => el.classList.contains('player-item') && el !== touchedElement);
 
             if (targetItem) {
-                // Swap the players
+                // Insert dragged player at target position, shift others
                 const draggedId = touchedElement.dataset.playerId;
                 const targetId = targetItem.dataset.playerId;
 
@@ -845,9 +865,27 @@ SPDX-License-Identifier: Apache-2.0
                 const targetPlayer = gameState.players.find(p => p.id === targetId);
 
                 if (draggedPlayer && targetPlayer) {
-                    const tempOrder = draggedPlayer.order;
-                    draggedPlayer.order = targetPlayer.order;
-                    targetPlayer.order = tempOrder;
+                    const draggedOrder = draggedPlayer.order;
+                    const targetOrder = targetPlayer.order;
+
+                    // Insert dragged player at target position, shift others
+                    if (draggedOrder < targetOrder) {
+                        // Dragging down: shift players up
+                        gameState.players.forEach(p => {
+                            if (p.order > draggedOrder && p.order <= targetOrder) {
+                                p.order--;
+                            }
+                        });
+                        draggedPlayer.order = targetOrder;
+                    } else if (draggedOrder > targetOrder) {
+                        // Dragging up: shift players down
+                        gameState.players.forEach(p => {
+                            if (p.order >= targetOrder && p.order < draggedOrder) {
+                                p.order++;
+                            }
+                        });
+                        draggedPlayer.order = targetOrder;
+                    }
 
                     renderPlayerList();
                 }
@@ -1402,6 +1440,17 @@ SPDX-License-Identifier: Apache-2.0
             // Preserve players, only clear rounds
             gameState.phase = 'setup';
             gameState.rounds = [];
+
+            // Hide keyboard entry field and label, clear active cell
+            const keyboardEntry = document.getElementById('keyboard-entry');
+            const keyboardEntryLabel = document.getElementById('keyboard-entry-label');
+            keyboardEntry.style.display = 'none';
+            keyboardEntryLabel.style.display = 'none';
+            keyboardEntry.value = '';
+            if (activeCell) {
+                activeCell.classList.remove('active-cell');
+                activeCell = null;
+            }
 
             document.getElementById('setup-phase').classList.remove('hidden');
             document.getElementById('playing-phase').classList.remove('active');
