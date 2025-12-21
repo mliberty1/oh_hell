@@ -832,6 +832,14 @@ SPDX-License-Identifier: Apache-2.0
 
             renderScoreTable();
             applyDynamicScaling();
+
+            // Auto-focus first input field (round 0, player 0, bid)
+            setTimeout(() => {
+                const firstField = document.getElementById('bid-0-0');
+                if (firstField) {
+                    firstField.focus();
+                }
+            }, 100);
         }
 
         // Apply Dynamic Scaling to fit table on screen
@@ -916,7 +924,7 @@ SPDX-License-Identifier: Apache-2.0
                 row.appendChild(cardCell);
 
                 // Player cells
-                sortedPlayers.forEach(player => {
+                sortedPlayers.forEach((player, playerIdx) => {
                     const cell = document.createElement('td');
                     cell.className = 'player-column';
                     cell.dataset.playerId = player.id;
@@ -930,31 +938,39 @@ SPDX-License-Identifier: Apache-2.0
                     const bidInput = document.createElement('input');
                     bidInput.type = 'number';
                     bidInput.className = 'bid-input';
+                    bidInput.id = `bid-${roundIdx}-${playerIdx}`;
                     bidInput.min = '0';
                     bidInput.max = round.cardCount.toString();
                     bidInput.inputMode = 'numeric';
                     bidInput.placeholder = '';
+                    bidInput.dataset.roundIdx = roundIdx;
+                    bidInput.dataset.playerIdx = playerIdx;
+                    bidInput.dataset.fieldType = 'bid';
                     if (data.bid !== null) {
                         bidInput.value = data.bid;
                     }
-                    bidInput.addEventListener('input', (e) => handleBidInput(e, player.id, roundIdx));
+                    bidInput.addEventListener('input', (e) => handleBidInput(e, player.id, roundIdx, playerIdx));
                     bidInput.addEventListener('focus', (e) => e.target.select());
 
                     // Take input
                     const takeInput = document.createElement('input');
                     takeInput.type = 'number';
                     takeInput.className = 'take-input';
+                    takeInput.id = `take-${roundIdx}-${playerIdx}`;
                     takeInput.min = '0';
                     takeInput.max = round.cardCount.toString();
                     takeInput.inputMode = 'numeric';
                     takeInput.placeholder = '';
+                    takeInput.dataset.roundIdx = roundIdx;
+                    takeInput.dataset.playerIdx = playerIdx;
+                    takeInput.dataset.fieldType = 'take';
                     if (data.take !== null) {
                         takeInput.value = data.take;
                         if (data.bid !== null) {
                             takeInput.classList.add(data.take === data.bid ? 'match' : 'no-match');
                         }
                     }
-                    takeInput.addEventListener('input', (e) => handleTakeInput(e, player.id, roundIdx));
+                    takeInput.addEventListener('input', (e) => handleTakeInput(e, player.id, roundIdx, playerIdx));
                     takeInput.addEventListener('focus', (e) => e.target.select());
 
                     // Total display - only show if take is entered
@@ -991,6 +1007,49 @@ SPDX-License-Identifier: Apache-2.0
             }, 3000);
         }
 
+        // Advance to next input field
+        function advanceToNextField(currentRoundIdx, currentPlayerIdx, currentFieldType) {
+            const playerCount = gameState.players.length;
+            const roundCount = gameState.rounds.length;
+
+            let nextRoundIdx = currentRoundIdx;
+            let nextPlayerIdx = currentPlayerIdx;
+            let nextFieldType = currentFieldType;
+
+            if (currentFieldType === 'bid') {
+                // Move to next player's bid, or first player's take if last player
+                if (currentPlayerIdx < playerCount - 1) {
+                    nextPlayerIdx = currentPlayerIdx + 1;
+                    nextFieldType = 'bid';
+                } else {
+                    nextPlayerIdx = 0;
+                    nextFieldType = 'take';
+                }
+            } else { // currentFieldType === 'take'
+                // Move to next player's take, or first player's bid in next round if last player
+                if (currentPlayerIdx < playerCount - 1) {
+                    nextPlayerIdx = currentPlayerIdx + 1;
+                    nextFieldType = 'take';
+                } else {
+                    if (currentRoundIdx < roundCount - 1) {
+                        nextRoundIdx = currentRoundIdx + 1;
+                        nextPlayerIdx = 0;
+                        nextFieldType = 'bid';
+                    } else {
+                        // Last field - don't advance
+                        return;
+                    }
+                }
+            }
+
+            // Focus the next field
+            const nextFieldId = `${nextFieldType}-${nextRoundIdx}-${nextPlayerIdx}`;
+            const nextField = document.getElementById(nextFieldId);
+            if (nextField) {
+                setTimeout(() => nextField.focus(), 50);
+            }
+        }
+
         // Normalize input by converting common letter-to-number mistakes
         function normalizeNumericInput(input) {
             if (!input || input === '') return '';
@@ -1013,7 +1072,7 @@ SPDX-License-Identifier: Apache-2.0
         }
 
         // Handle Bid Input
-        function handleBidInput(e, playerId, roundIdx) {
+        function handleBidInput(e, playerId, roundIdx, playerIdx) {
             const originalValue = e.target.value;
 
             // Normalize the input
@@ -1031,10 +1090,15 @@ SPDX-License-Identifier: Apache-2.0
 
             round.playerData[playerId].bid = value;
             renderScoreTable();
+
+            // Advance to next field after successful entry
+            if (value !== null) {
+                advanceToNextField(roundIdx, playerIdx, 'bid');
+            }
         }
 
         // Handle Take Input
-        function handleTakeInput(e, playerId, roundIdx) {
+        function handleTakeInput(e, playerId, roundIdx, playerIdx) {
             const originalValue = e.target.value;
 
             // Normalize the input
@@ -1078,6 +1142,11 @@ SPDX-License-Identifier: Apache-2.0
             }
 
             renderScoreTable();
+
+            // Advance to next field after successful entry
+            if (value !== null) {
+                advanceToNextField(roundIdx, playerIdx, 'take');
+            }
         }
 
         // Calculate Score
