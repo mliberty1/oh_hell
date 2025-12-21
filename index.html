@@ -570,6 +570,7 @@ SPDX-License-Identifier: Apache-2.0
             // Setup keyboard entry field
             const keyboardEntry = document.getElementById('keyboard-entry');
             keyboardEntry.addEventListener('input', handleKeyboardEntry);
+            keyboardEntry.addEventListener('keydown', handleKeyboardKeydown);
 
             updatePlayerCount();
         }
@@ -593,6 +594,33 @@ SPDX-License-Identifier: Apache-2.0
 
             // Re-focus keyboard entry to keep keyboard visible
             setTimeout(() => e.target.focus(), 10);
+        }
+
+        // Handle Keyboard Keydown (for backspace/delete)
+        function handleKeyboardKeydown(e) {
+            if (!activeCell) return;
+
+            // Check for backspace or delete key
+            if (e.key === 'Backspace' || e.key === 'Delete') {
+                // Only handle if the keyboard entry field is empty
+                if (e.target.value === '') {
+                    e.preventDefault();
+
+                    // Clear the active cell
+                    activeCell.value = '';
+
+                    // Trigger the input handler to update the display
+                    const event = new Event('input', { bubbles: true });
+                    activeCell.dispatchEvent(event);
+
+                    // Navigate to previous field
+                    const roundIdx = parseInt(activeCell.dataset.roundIdx);
+                    const playerIdx = parseInt(activeCell.dataset.playerIdx);
+                    const fieldType = activeCell.dataset.fieldType;
+
+                    goToPreviousField(roundIdx, playerIdx, fieldType);
+                }
+            }
         }
 
         // Set Active Cell
@@ -1070,6 +1098,51 @@ SPDX-License-Identifier: Apache-2.0
 
             updateTrickValidation();
             updateWinnerHighlight();
+        }
+
+        // Go to previous input field
+        function goToPreviousField(currentRoundIdx, currentPlayerIdx, currentFieldType) {
+            const playerCount = gameState.players.length;
+            const roundCount = gameState.rounds.length;
+
+            let prevRoundIdx = currentRoundIdx;
+            let prevPlayerIdx = currentPlayerIdx;
+            let prevFieldType = currentFieldType;
+
+            if (currentFieldType === 'bid') {
+                // Move to previous player's bid, or last player's take in previous round if first player
+                if (currentPlayerIdx > 0) {
+                    prevPlayerIdx = currentPlayerIdx - 1;
+                    prevFieldType = 'bid';
+                } else {
+                    if (currentRoundIdx > 0) {
+                        prevRoundIdx = currentRoundIdx - 1;
+                        prevPlayerIdx = playerCount - 1;
+                        prevFieldType = 'take';
+                    } else {
+                        // First field - don't go back
+                        return;
+                    }
+                }
+            } else { // currentFieldType === 'take'
+                // Move to previous player's take, or last player's bid in same round if first player
+                if (currentPlayerIdx > 0) {
+                    prevPlayerIdx = currentPlayerIdx - 1;
+                    prevFieldType = 'take';
+                } else {
+                    prevPlayerIdx = playerCount - 1;
+                    prevFieldType = 'bid';
+                }
+            }
+
+            // Focus the previous field and set it as active
+            const prevFieldId = `${prevFieldType}-${prevRoundIdx}-${prevPlayerIdx}`;
+            const prevField = document.getElementById(prevFieldId);
+            if (prevField) {
+                setTimeout(() => {
+                    setActiveCell(prevField);
+                }, 50);
+            }
         }
 
         // Advance to next input field
