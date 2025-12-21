@@ -999,15 +999,15 @@ SPDX-License-Identifier: Apache-2.0
             let normalized = String(input).trim();
 
             // Common letter-to-number substitutions
-            normalized = normalized.replace(/[OoDQ]/g, '0');  // → 0
-            normalized = normalized.replace(/[lIi]/g, '1');   // → 1
-            normalized = normalized.replace(/[Zz]/g, '2');    // → 2
-            normalized = normalized.replace(/[sS$]/g, '5');   // → 5
-            normalized = normalized.replace(/[G]/g, '6');     // → 6
-            normalized = normalized.replace(/[B]/g, '8');     // → 8
+            //normalized = normalized.replace(/[OoDQ]/g, '0');  // → 0
+            //normalized = normalized.replace(/[lIi]/g, '1');   // → 1
+            //normalized = normalized.replace(/[Zz]/g, '2');    // → 2
+            //normalized = normalized.replace(/[sS$]/g, '5');   // → 5
+            //normalized = normalized.replace(/[G]/g, '6');     // → 6
+            //normalized = normalized.replace(/[B]/g, '8');     // → 8
 
             // Remove any remaining non-digit characters
-            normalized = normalized.replace(/[^0-9]/g, '');
+            //normalized = normalized.replace(/[^0-9]/g, '');
 
             return normalized;
         }
