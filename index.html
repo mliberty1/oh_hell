@@ -165,10 +165,14 @@ SPDX-License-Identifier: Apache-2.0
             border: 2px solid #ddd;
             border-radius: 5px;
             cursor: move;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
         }
 
         .player-item.dragging {
             opacity: 0.5;
+            background-color: #e0e0e0;
         }
 
         .player-item.drag-over {
@@ -490,6 +494,8 @@ SPDX-License-Identifier: Apache-2.0
         };
 
         let draggedElement = null;
+        let touchedElement = null;
+        let touchStartY = 0;
 
         // Initialize
         function init() {
@@ -575,12 +581,17 @@ SPDX-License-Identifier: Apache-2.0
                     <button class="delete-btn" onclick="deletePlayer('${player.id}')">Delete</button>
                 `;
 
-                // Drag events
+                // Drag events (for desktop)
                 item.addEventListener('dragstart', handleDragStart);
                 item.addEventListener('dragend', handleDragEnd);
                 item.addEventListener('dragover', handleDragOver);
                 item.addEventListener('drop', handleDrop);
                 item.addEventListener('dragleave', handleDragLeave);
+
+                // Touch events (for mobile/iPad)
+                item.addEventListener('touchstart', handleTouchStart, { passive: false });
+                item.addEventListener('touchmove', handleTouchMove, { passive: false });
+                item.addEventListener('touchend', handleTouchEnd, { passive: false });
 
                 list.appendChild(item);
             });
@@ -657,6 +668,77 @@ SPDX-License-Identifier: Apache-2.0
             }
 
             return false;
+        }
+
+        // Touch Event Handlers for Mobile/iPad
+        function handleTouchStart(e) {
+            touchedElement = this;
+            touchStartY = e.touches[0].clientY;
+
+            this.classList.add('dragging');
+            e.preventDefault(); // Prevent scrolling while dragging
+        }
+
+        function handleTouchMove(e) {
+            if (!touchedElement) return;
+
+            e.preventDefault(); // Prevent scrolling while dragging
+
+            const touch = e.touches[0];
+            const currentY = touch.clientY;
+
+            // Find which element is under the touch point
+            const elements = document.elementsFromPoint(touch.clientX, touch.clientY);
+            const targetItem = elements.find(el => el.classList.contains('player-item') && el !== touchedElement);
+
+            // Remove drag-over from all items
+            document.querySelectorAll('.player-item').forEach(item => {
+                if (item !== touchedElement) {
+                    item.classList.remove('drag-over');
+                }
+            });
+
+            // Add drag-over to target item
+            if (targetItem) {
+                targetItem.classList.add('drag-over');
+            }
+        }
+
+        function handleTouchEnd(e) {
+            if (!touchedElement) return;
+
+            e.preventDefault();
+
+            const touch = e.changedTouches[0];
+
+            // Find which element is under the touch point when released
+            const elements = document.elementsFromPoint(touch.clientX, touch.clientY);
+            const targetItem = elements.find(el => el.classList.contains('player-item') && el !== touchedElement);
+
+            if (targetItem) {
+                // Swap the players
+                const draggedId = touchedElement.dataset.playerId;
+                const targetId = targetItem.dataset.playerId;
+
+                const draggedPlayer = gameState.players.find(p => p.id === draggedId);
+                const targetPlayer = gameState.players.find(p => p.id === targetId);
+
+                if (draggedPlayer && targetPlayer) {
+                    const tempOrder = draggedPlayer.order;
+                    draggedPlayer.order = targetPlayer.order;
+                    targetPlayer.order = tempOrder;
+
+                    renderPlayerList();
+                }
+            }
+
+            // Clean up
+            touchedElement.classList.remove('dragging');
+            document.querySelectorAll('.player-item').forEach(item => {
+                item.classList.remove('drag-over');
+            });
+
+            touchedElement = null;
         }
 
         // Update Player Count Message
