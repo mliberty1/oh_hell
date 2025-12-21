@@ -955,9 +955,35 @@ SPDX-License-Identifier: Apache-2.0
             updateWinnerHighlight();
         }
 
+        // Normalize input by converting common letter-to-number mistakes
+        function normalizeNumericInput(input) {
+            if (!input || input === '') return '';
+
+            // Convert to string and normalize
+            let normalized = String(input).trim();
+
+            // Common letter-to-number substitutions
+            normalized = normalized.replace(/[Oo]/g, '0');  // O or o → 0
+            normalized = normalized.replace(/[lI]/g, '1');  // l or I → 1
+            normalized = normalized.replace(/[Zz]/g, '2');  // Z or z → 2
+            normalized = normalized.replace(/[S]/g, '5');   // S → 5
+            normalized = normalized.replace(/[sS$]/g, '5'); // s, S, $ → 5
+            normalized = normalized.replace(/[G]/g, '6');   // G → 6
+            normalized = normalized.replace(/[B]/g, '8');   // B → 8
+
+            // Remove any remaining non-digit characters
+            normalized = normalized.replace(/[^0-9]/g, '');
+
+            return normalized;
+        }
+
         // Handle Bid Input
         function handleBidInput(e, playerId, roundIdx) {
-            const value = e.target.value === '' ? null : parseInt(e.target.value);
+            // Normalize the input
+            const normalizedValue = normalizeNumericInput(e.target.value);
+            e.target.value = normalizedValue;
+
+            const value = normalizedValue === '' ? null : parseInt(normalizedValue);
             const round = gameState.rounds[roundIdx];
 
             if (value !== null && (value < 0 || value > round.cardCount)) {
@@ -971,7 +997,11 @@ SPDX-License-Identifier: Apache-2.0
 
         // Handle Take Input
         function handleTakeInput(e, playerId, roundIdx) {
-            const value = e.target.value === '' ? null : parseInt(e.target.value);
+            // Normalize the input
+            const normalizedValue = normalizeNumericInput(e.target.value);
+            e.target.value = normalizedValue;
+
+            const value = normalizedValue === '' ? null : parseInt(normalizedValue);
             const round = gameState.rounds[roundIdx];
 
             if (value !== null && (value < 0 || value > round.cardCount)) {
