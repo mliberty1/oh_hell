@@ -117,30 +117,59 @@ Each player cell uses a 2x2 grid containing:
 
 #### Player Management (Setup Phase)
 1. Add players by entering their names (3-12 players supported).
-2. Reorder players using drag-and-drop on the player list.
+2. Reorder players using drag-and-drop:
+   - **Desktop**: Click and drag anywhere on the player item.
+   - **iPad**: Touch and drag the ☰ handle on the left side.
 3. Delete individual players using the "Delete" button.
 4. Clear all players at once using the "Clear" button (with confirmation).
 5. Click "Start Game" when ready to begin (enabled when 3-12 players are added).
 
 #### Scoring (Playing Phase)
-1. Click/tap on bid cells to enter the tricks bid for each player at the start of each round.
-2. Click/tap on take cells to enter the tricks taken for each player at the end of each round.
-3. Scores are automatically calculated:
-   - Less than bid: 0 points
-   - Exactly bid: 10 + bid amount
-   - More than bid: tricks taken value
-4. Cumulative totals are automatically computed and displayed (only shown after tricks taken is entered).
-5. The first column displays bid and take validation:
-   - **Top right**: Shows difference between total bids and tricks in round (pink background if non-zero).
-   - **Bottom right**: Shows difference between total takes and tricks in round (pink background if non-zero).
-   - Displays differences with sign (+1, -2, etc.) to help the scorer verify correct entry.
-6. At the end of the game, the winning player's entire column is highlighted with a green background.
+
+**Persistent Keyboard Entry (iPad Optimized)**
+
+The scorecard features a **persistent keyboard entry system** optimized for iPad use:
+
+1. **Entry Field**: A dedicated input field appears at the top-left labeled "Entry:"
+   - Keeps the iPad keyboard visible throughout the entire scoring session
+   - No more keyboard disappearing after each entry!
+
+2. **Active Cell Highlighting**: The currently selected cell is highlighted with a yellow background and orange outline
+   - Always shows where your next entry will go
+   - Tap any bid or take cell to make it active
+
+3. **Keyboard Navigation**:
+   - **Type a number** → Value enters in active cell and automatically advances to next field
+   - **Press Backspace/Delete** → Clears current cell and navigates back to previous field
+   - **Flow**: All bids for round → All takes for round → Next round bids → etc.
+
+4. **Manual Navigation**: Click/tap any bid or take cell directly to jump to that field
+
+**Score Calculation**
+- Scores are automatically calculated:
+  - Less than bid: 0 points
+  - Exactly bid: 10 + bid amount
+  - More than bid: tricks taken value
+- Cumulative totals are automatically computed and displayed (only shown after tricks taken is entered).
+
+**Validation & Feedback**
+- The first column displays bid and take validation in real-time:
+  - **Top right**: Shows difference between total bids and tricks (displays immediately when ANY bid is entered)
+  - **Bottom right**: Shows difference between total takes and tricks (displays immediately when ANY take is entered)
+  - Pink background when ALL values entered and difference is non-zero
+  - Displays differences with sign (+1, -2, 0, etc.) to help verify correct entry
+
+**Winner Determination**
+- At the end of the game, the winning player's entire column is highlighted with a green background.
+- Supports ties (multiple winners highlighted).
+
+#### Display & Layout
+- **Auto-scaling**: The entire scorecard automatically scales to fit on screen with no scrolling
+- **Optimized for iPad**: Full-screen display with all 10 rounds and all players visible at once
+- Works on desktop browsers too
 
 #### Game Controls
-1. **Restart button**: Clears all scores and returns to player setup while preserving the player list.
-   Players can be modified before starting a new game.
-
-#### iPad/Apple Pencil Optimization
-- Optimized for touch and Apple Pencil input on iPad.
-- Large, easy-to-tap cells for score entry.
-- Numeric keyboard automatically appears when entering scores.
+- **Restart button**: Located in the header next to the date
+  - Clears all scores and returns to player setup
+  - Preserves the player list so you can start a new game quickly
+  - Prompts for confirmation before restarting
