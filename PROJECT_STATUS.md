@@ -114,6 +114,7 @@ Currently commented out but available:
 - ✅ Supports multiple winners (ties)
 
 ### 9. Game Controls
+- ✅ "Summary" button in header shows ranked standings through the last complete round
 - ✅ "Restart" button in header (next to date)
 - ✅ Preserves player list on restart
 - ✅ Confirmation dialog before restart

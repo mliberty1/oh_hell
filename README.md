@@ -169,6 +169,11 @@ The scorecard features a **persistent keyboard entry system** optimized for iPad
 - Works on desktop browsers too
 
 #### Game Controls
+- **Summary button**: Located in the header during play
+  - Shows a pop-up with the leader's points and name (or all names if tied), then everyone else in ranked order
+  - Tied players share a rank
+  - Counts only rounds with every bid and take entered, so all players compare equally
+  - Close with the button, a tap outside the pop-up, or Escape
 - **Restart button**: Located in the header next to the date
   - Clears all scores and returns to player setup
   - Preserves the player list so you can start a new game quickly

@@ -96,6 +96,26 @@ SPDX-License-Identifier: Apache-2.0
             background-color: #c82333;
         }
 
+        .summary-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.9em;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+            white-space: nowrap;
+        }
+
+        body.playing-mode .summary-btn {
+            display: block;
+        }
+
+        .summary-btn:hover {
+            background-color: #0056b3;
+        }
+
         .header-left {
             display: flex;
             flex-direction: column;
@@ -419,6 +439,101 @@ SPDX-License-Identifier: Apache-2.0
             background-color: #d4edda;
         }
 
+        /* Summary Pop-up */
+        .summary-dialog {
+            margin: auto;
+            width: min(520px, calc(100vw - 24px));
+            max-height: calc(100vh - 24px);
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+            color: #000;
+            background: white;
+        }
+
+        .summary-dialog[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .summary-dialog::backdrop {
+            background: rgba(0,0,0,0.5);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 16px;
+            border-bottom: 2px solid #333;
+            flex-shrink: 0;
+        }
+
+        .summary-header h2 {
+            font-size: 1.2em;
+        }
+
+        .summary-close-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .summary-body {
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .summary-note {
+            padding: 10px 16px;
+            color: #555;
+        }
+
+        .summary-leader {
+            padding: 12px 16px;
+            text-align: center;
+            background-color: #d4edda;
+        }
+
+        .summary-leader-points {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .summary-leader-names {
+            font-size: 1.5em;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: 2em 1fr auto;
+            gap: 10px;
+            align-items: baseline;
+            padding: 7px 16px;
+            font-size: 1.2em;
+            border-top: 1px solid #ddd;
+        }
+
+        .summary-rank {
+            color: #555;
+        }
+
+        .summary-names {
+            overflow-wrap: anywhere;
+        }
+
+        .summary-points {
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
         /* iPad Optimization */
         @media (max-width: 1024px) {
             body {
@@ -461,6 +576,28 @@ SPDX-License-Identifier: Apache-2.0
             }
         }
 
+        /* Phones: drop the date during play so the header buttons fit */
+        @media (max-width: 600px) {
+            body.playing-mode .date {
+                display: none;
+            }
+
+            body.playing-mode .header-left,
+            body.playing-mode .header-right {
+                min-width: 0;
+                gap: 8px;
+            }
+
+            body.playing-mode h1 {
+                font-size: 1.3em;
+            }
+
+            .summary-btn,
+            .restart-btn {
+                padding: 8px 10px;
+            }
+        }
+
         /* Support for Apple Pencil / touch input */
         input[type="number"] {
             -webkit-appearance: none;
@@ -488,6 +625,7 @@ SPDX-License-Identifier: Apache-2.0
             <h1>Oh Hell</h1>
             <div class="header-right">
                 <div class="date" id="current-date"></div>
+                <button class="summary-btn" id="summary-btn">Summary</button>
                 <button class="restart-btn" id="restart-btn">Restart</button>
             </div>
         </header>
@@ -523,6 +661,15 @@ SPDX-License-Identifier: Apache-2.0
         </div>
     </div>
 
+    <!-- Summary Pop-up -->
+    <dialog class="summary-dialog" id="summary-dialog" aria-labelledby="summary-title">
+        <div class="summary-header">
+            <h2 id="summary-title"></h2>
+            <button class="summary-close-btn" id="summary-close-btn">Close</button>
+        </div>
+        <div class="summary-body" id="summary-body"></div>
+    </dialog>
+
     <script>
         // Game State
         let gameState = {
@@ -553,6 +700,15 @@ SPDX-License-Identifier: Apache-2.0
             });
             document.getElementById('start-game-btn').addEventListener('click', startGame);
             document.getElementById('restart-btn').addEventListener('click', restartGame);
+
+            // Summary pop-up: close with the button, a tap outside, or Escape
+            const summaryDialog = document.getElementById('summary-dialog');
+            document.getElementById('summary-btn').addEventListener('click', openSummary);
+            document.getElementById('summary-close-btn').addEventListener('click', closeSummary);
+            summaryDialog.addEventListener('click', (e) => {
+                if (e.target === summaryDialog) closeSummary();
+            });
+            summaryDialog.addEventListener('close', resumeEntry);
 
             // Handle window resize
             window.addEventListener('resize', () => {
@@ -1265,6 +1421,7 @@ SPDX-License-Identifier: Apache-2.0
             }
 
             round.playerData[playerId].bid = value;
+            recalculateTotals(playerId);
             renderScoreTable();
 
             // Advance to next field after successful entry
@@ -1291,37 +1448,25 @@ SPDX-License-Identifier: Apache-2.0
 
             round.playerData[playerId].take = value;
 
-            // Calculate score
-            if (value !== null) {
-                const bid = round.playerData[playerId].bid;
-                if (bid !== null) {
-                    const score = calculateScore(bid, value);
-                    const previousTotal = roundIdx > 0 ?
-                        gameState.rounds[roundIdx - 1].playerData[playerId].total : 0;
-                    round.playerData[playerId].total = previousTotal + score;
-
-                    // Update all subsequent rounds' totals
-                    for (let i = roundIdx + 1; i < gameState.rounds.length; i++) {
-                        const prevRound = gameState.rounds[i - 1];
-                        const currRound = gameState.rounds[i];
-                        const currData = currRound.playerData[playerId];
-
-                        if (currData.bid !== null && currData.take !== null) {
-                            const currScore = calculateScore(currData.bid, currData.take);
-                            currData.total = prevRound.playerData[playerId].total + currScore;
-                        } else {
-                            currData.total = prevRound.playerData[playerId].total;
-                        }
-                    }
-                }
-            }
-
+            recalculateTotals(playerId);
             renderScoreTable();
 
             // Advance to next field after successful entry
             if (value !== null) {
                 advanceToNextField(roundIdx, playerIdx, 'take');
             }
+        }
+
+        // Recalculate a player's cumulative totals for all rounds
+        function recalculateTotals(playerId) {
+            let total = 0;
+            gameState.rounds.forEach(round => {
+                const data = round.playerData[playerId];
+                if (data.bid !== null && data.take !== null) {
+                    total += calculateScore(data.bid, data.take);
+                }
+                data.total = total;
+            });
         }
 
         // Calculate Score
@@ -1428,6 +1573,111 @@ SPDX-License-Identifier: Apache-2.0
                     });
                 }
             });
+        }
+
+        // Count the rounds, from the first, that have every bid and take entered
+        function countCompleteRounds() {
+            const firstIncomplete = gameState.rounds.findIndex(round =>
+                Object.values(round.playerData).some(data => data.bid === null || data.take === null));
+            return firstIncomplete === -1 ? gameState.rounds.length : firstIncomplete;
+        }
+
+        // Get standings after a round, highest first, with tied players grouped.
+        // Ties share a rank and the following rank is skipped: 1, 1, 3.
+        function getStandings(roundIdx) {
+            const playerData = gameState.rounds[roundIdx].playerData;
+            const sorted = [...gameState.players].sort((a, b) =>
+                playerData[b.id].total - playerData[a.id].total || a.order - b.order);
+
+            const standings = [];
+            sorted.forEach((player, idx) => {
+                const points = playerData[player.id].total;
+                const last = standings[standings.length - 1];
+                if (last && last.points === points) {
+                    last.names.push(player.name);
+                } else {
+                    standings.push({ rank: idx + 1, points: points, names: [player.name] });
+                }
+            });
+            return standings;
+        }
+
+        // Join names for reading aloud: "A", "A and B", "A, B and C"
+        function joinNames(names) {
+            if (names.length === 1) return names[0];
+            return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+        }
+
+        // Append an element with text (never HTML, since names are user input)
+        function appendText(parent, className, text) {
+            const element = document.createElement('div');
+            element.className = className;
+            element.textContent = text;
+            parent.appendChild(element);
+            return element;
+        }
+
+        // Render Summary: only complete rounds count, so all players compare equally
+        function renderSummary() {
+            const title = document.getElementById('summary-title');
+            const body = document.getElementById('summary-body');
+            const roundCount = gameState.rounds.length;
+            const complete = countCompleteRounds();
+            body.innerHTML = '';
+
+            if (complete === 0) {
+                title.textContent = 'Summary';
+                appendText(body, 'summary-note', 'No standings yet. Finish entering round 1 first.');
+                return;
+            }
+
+            const isFinal = complete === roundCount;
+            title.textContent = isFinal ? 'Final standings' : `After round ${complete} of ${roundCount}`;
+
+            const [leader, ...others] = getStandings(complete - 1);
+            const isTied = leader.names.length > 1;
+            const leaderElem = appendText(body, 'summary-leader', '');
+            appendText(leaderElem, 'summary-leader-label', isFinal
+                ? (isTied ? 'Tied for the win' : 'Winner')
+                : (isTied ? 'Tied for the lead' : 'Leader'));
+            appendText(leaderElem, 'summary-leader-points', `${leader.points} points`);
+            appendText(leaderElem, 'summary-leader-names', joinNames(leader.names));
+
+            others.forEach(group => {
+                const row = appendText(body, 'summary-row', '');
+                appendText(row, 'summary-rank', group.rank);
+                appendText(row, 'summary-names', joinNames(group.names));
+                appendText(row, 'summary-points', group.points);
+            });
+
+            // Explain why scores already visible in the table are not included
+            const hasUncounted = gameState.rounds.slice(complete).some(round =>
+                Object.values(round.playerData).some(data => data.take !== null));
+            if (hasUncounted) {
+                appendText(body, 'summary-note',
+                    `Round ${complete + 1} has missing entries, so it isn't counted yet.`);
+            }
+        }
+
+        // Open Summary
+        function openSummary() {
+            renderSummary();
+            document.getElementById('keyboard-entry').blur(); // Hide the iPad keyboard
+            document.getElementById('summary-dialog').showModal();
+            document.getElementById('summary-body').scrollTop = 0;
+        }
+
+        // Close Summary
+        function closeSummary() {
+            document.getElementById('summary-dialog').close();
+            resumeEntry(); // iPad only shows the keyboard if focused during the tap
+        }
+
+        // Return focus to score entry
+        function resumeEntry() {
+            if (activeCell) {
+                document.getElementById('keyboard-entry').focus();
+            }
         }
 
         // Restart Game
